@@ -54,7 +54,7 @@ The "stuff everything in context" instinct is reasonable and it does work for a 
 
 - **Cost.** Input tokens are billed every turn. A 200-page handbook is roughly 100k tokens. At even a fraction of a cent per thousand input tokens, you are paying that fraction *per request*, forever.
 - **Latency.** Long prompts take longer to process. A 100k-token prompt is measurably slower than a 5k-token one even when the model accepts both.
-- **Attention.** Models attend to the whole context, but they do not attend *evenly*. Information buried in the middle of a long context is empirically harder for models to use than information near the start or end. <!-- needs-research: cite the "lost in the middle" paper or current provider guidance on long-context retrieval performance -->
+- **Attention.** Models attend to the whole context, but they do not attend *evenly*. Information buried in the middle of a long context is empirically harder for models to use than information near the start or end — the "lost in the middle" effect documented by [Liu et al. 2023](https://arxiv.org/abs/2307.03172).
 - **Freshness and access.** Some of what the user wants is not in any static doc — it is in a ticketing system, a wiki that updates daily, a database. You want a query-time fetch, not a baked-in copy.
 
 RAG addresses all four: you pay tokens only for the chunks you actually need, the prompt stays small and fast, the retrieved chunks land near the question where the model is most likely to use them, and the index can be refreshed without redeploying the prompt.

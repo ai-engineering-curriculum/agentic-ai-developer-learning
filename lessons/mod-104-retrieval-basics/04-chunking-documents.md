@@ -68,7 +68,7 @@ def split_markdown_by_heading(text: str, doc_id: str) -> list[dict]:
     return [s for s in sections if s["text"]]
 ```
 
-For HTML, parse with BeautifulSoup and walk semantic tags (`<article>`, `<section>`, `<h2>`). For PDFs, use a layout-aware parser (e.g. `pdfplumber`, `unstructured`, or a hosted parser like AWS Textract) and treat each detected section as a candidate chunk. <!-- needs-research: confirm current "best default" PDF chunker; library landscape changes -->
+For HTML, parse with BeautifulSoup and walk semantic tags (`<article>`, `<section>`, `<h2>`). For PDFs, use a layout-aware parser (common current choices include `pdfplumber`, `unstructured`, `docling`, or a hosted parser like AWS Textract) and treat each detected section as a candidate chunk. The PDF-parser landscape changes; benchmark on a sample of your real documents before committing.
 
 Then a *secondary* pass splits any section that is still too large with one of the strategies below. Structural chunking gets you 80% of the way for almost any corpus.
 
@@ -142,7 +142,7 @@ def split_by_tokens(text: str, max_tokens: int = 400, overlap: int = 40) -> list
     return chunks
 ```
 
-Token splitting cuts mid-sentence routinely. That is fine when used as a *secondary* pass after structural splitting (each section gets sub-divided on tokens). Used as the *primary* splitter on prose, it produces chunks that look unnatural to the reader. <!-- needs-research: tiktoken supports OpenAI models; for non-OpenAI embedders use the provider's tokenizer (e.g. `transformers` AutoTokenizer with the matching model name) -->
+Token splitting cuts mid-sentence routinely. That is fine when used as a *secondary* pass after structural splitting (each section gets sub-divided on tokens). Used as the *primary* splitter on prose, it produces chunks that look unnatural to the reader. `tiktoken` only knows OpenAI tokenizers; for other providers, use the matching tokenizer (e.g. HuggingFace `AutoTokenizer.from_pretrained(<model-name>)`) — token counts differ meaningfully across vocabularies.
 
 ## Chunk size: orders of magnitude, then tune
 

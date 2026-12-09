@@ -69,7 +69,7 @@ A multi-layer graph where each layer is a navigable small-world graph. Queries e
 - Higher memory footprint (you store the graph alongside the vectors).
 - Build cost is non-trivial; updates are insertions into a graph.
 
-Implementations: `faiss.IndexHNSWFlat`, `hnswlib`, the `hnsw` index type in pgvector, the HNSW backends inside most managed vector DBs. <!-- needs-research: confirm pgvector HNSW is the recommended default vs ivfflat in current pgvector docs at https://github.com/pgvector/pgvector -->
+Implementations: `faiss.IndexHNSWFlat`, `hnswlib`, the `hnsw` index type in [pgvector](https://github.com/pgvector/pgvector) (the generally recommended default over `ivfflat` for new workloads — it has better recall and does not require a training/data-loaded step), and the HNSW backends inside most managed vector DBs.
 
 ### IVF (Inverted File)
 
@@ -79,7 +79,7 @@ Cluster the corpus into `nlist` centroids (k-means). At query time, pick the `np
 - Requires a *training* step on a sample of vectors before adding data.
 - Recall depends on `nprobe`; raise it for better recall at the cost of latency.
 
-Implementations: `faiss.IndexIVFFlat`, pgvector's `ivfflat`. <!-- needs-research: confirm IVF is still the second-most-common index after HNSW in recent surveys -->
+Implementations: `faiss.IndexIVFFlat`, pgvector's `ivfflat`.
 
 ### Quantization (PQ, SQ)
 
@@ -147,7 +147,7 @@ What you get for "free":
 - Joins to your application tables work the same way they always do.
 - One backup strategy.
 
-The trade-off is that pgvector at very large scale (tens of millions of high-dim vectors) is less tuned than dedicated vector DBs. For the band this module cares about, it is an excellent default. <!-- needs-research: re-check current pgvector size/perf advice at https://github.com/pgvector/pgvector and https://www.postgresql.org/docs/current/ -->
+The trade-off is that pgvector at very large scale is less tuned than dedicated vector DBs, and you have to budget memory and build time for HNSW yourself; consult the [pgvector README](https://github.com/pgvector/pgvector) for current index tuning guidance. For the band this module cares about, it is an excellent default.
 
 Hosted vector databases — Pinecone, Weaviate, Qdrant, Milvus, Chroma — fill the same role with managed infrastructure, hybrid search baked in, and per-call APIs. The protocol your code presents to the rest of the system is the same: `add(id, vector, metadata)`, `search(vector, k, filter=…) -> list[hit]`. Treat the choice as an infra decision, not an algorithmic one.
 
@@ -171,7 +171,7 @@ Two ways to compose:
 - **Pre-filter.** Restrict the candidate set first, then rank by similarity. Cheap when the filter is selective and you have an index on it (Postgres `WHERE tenant_id = …`).
 - **Post-filter.** Rank by similarity first, then drop hits that fail the filter. Cheap when the filter rejects only a small fraction; can return fewer than K results if it rejects a lot.
 
-pgvector handles pre-filter naturally with `WHERE`. FAISS supports filter expressions on selected index types but the ergonomics are worse; teams often add filterable metadata in a sidecar dict and post-filter. Hosted vector DBs make filters first-class. <!-- needs-research: confirm current FAISS filter support story at https://github.com/facebookresearch/faiss/wiki -->
+pgvector handles pre-filter naturally with `WHERE`. FAISS supports filtering via an `IDSelector` passed through `SearchParameters` (see the [FAISS wiki on per-query search params](https://github.com/facebookresearch/faiss/wiki/Setting-search-parameters-for-one-query)), but the ergonomics are worse than SQL, and teams often add filterable metadata in a sidecar dict and post-filter. Hosted vector DBs make filters first-class.
 
 The right answer is "pre-filter when you can"; the cheap answer is "post-filter and hope K is large enough." Chapter 5 lays out the metadata schema you will want.
 

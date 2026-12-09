@@ -161,7 +161,7 @@ A 14-row table, sorted ascending by `top1`. If the corpus and queries behave the
  0.6xx  ANSWERABLE  when do refunds appear on my card?                       Refunds appear on the o...
 ```
 
-<!-- needs-research: the exact score levels here are empirical and depend on the embedding model; what matters is the *shape* — REFUSAL at the bottom, ANSWERABLE at the top, with a visible gap in between. If your table does not show that shape, the fix is usually to tighten the refusal queries (make them more topically adjacent) or widen the corpus (one-sentence docs produce noisier scores than paragraph-scale docs). -->
+(The exact score levels here are empirical and depend on the embedding model; what matters is the *shape* — REFUSAL at the bottom, ANSWERABLE at the top, with a visible gap in between. If your table does not show that shape, the fix is usually to tighten the refusal queries — make them more topically adjacent — or widen the corpus, since one-sentence docs produce noisier scores than paragraph-scale docs.)
 
 ### Checkpoint
 

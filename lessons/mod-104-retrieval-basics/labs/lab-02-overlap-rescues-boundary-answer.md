@@ -164,7 +164,7 @@ The exact scores will vary run to run — what you are looking for is:
 - The top-1 chunk in `overlap=150` contains the straddling phrase "service level agreement for refunds is that funds appear" *intact*.
 - The top-1 chunk in `overlap=0` either does not contain that phrase at all (the answer sentence was split) or contains only half of it — and the top-1 score is noticeably lower than in the overlap run.
 
-<!-- needs-research: the exact top-1 score delta between overlap=0 and overlap=150 on this document is empirical and depends on the embedding model and the current snapshot. Students should report what they observe rather than target a canned number. -->
+(The exact top-1 score delta between overlap=0 and overlap=150 on this document is empirical and depends on the embedding model and the current snapshot. Report what you observe rather than target a canned number.)
 
 ### Checkpoint
 

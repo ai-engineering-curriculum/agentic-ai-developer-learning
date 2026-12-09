@@ -75,7 +75,7 @@ MRR rewards getting the right chunk *near the top* of the ranking, not just some
 
 ### nDCG (mention, don't implement yet)
 
-Normalized Discounted Cumulative Gain handles the case where chunks have *graded* relevance ("very relevant," "somewhat relevant," "not relevant") instead of binary. For this module's binary labels, recall@K and MRR are enough. Reach for nDCG when you start labelling partial-credit chunks. <!-- needs-research: link to a primary definition such as the Microsoft Learn or scikit-learn `ndcg_score` documentation -->
+Normalized Discounted Cumulative Gain handles the case where chunks have *graded* relevance ("very relevant," "somewhat relevant," "not relevant") instead of binary. For this module's binary labels, recall@K and MRR are enough. Reach for nDCG when you start labelling partial-credit chunks; scikit-learn's [`ndcg_score`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.ndcg_score.html) is a reasonable off-the-shelf implementation.
 
 ## Answer-quality metrics
 

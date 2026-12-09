@@ -152,7 +152,7 @@ Embedding APIs are happiest with batches. The pattern is:
 
 Two failure modes to plan for:
 
-- **Rate limits.** Providers return 429s when you push too fast. Use exponential backoff with jitter on retry; cap retries at ~5; fail the run loudly if you blow the cap. The provider SDKs ship with retry logic — read its defaults before you wrap your own. <!-- needs-research: confirm current default retry behavior in https://github.com/openai/openai-python and https://github.com/anthropics/anthropic-sdk-python -->
+- **Rate limits.** Providers return 429s when you push too fast. Use exponential backoff with jitter on retry; cap retries at ~5; fail the run loudly if you blow the cap. The provider SDKs ship with retry logic — read its defaults before you wrap your own. At the time of writing both the [openai-python](https://github.com/openai/openai-python) and [anthropic-sdk-python](https://github.com/anthropics/anthropic-sdk-python) SDKs default to `max_retries=2` with exponential backoff on connection errors and 408/409/429/5xx responses, which means wrapping a retry loop on top usually multiplies the real attempt count.
 - **Partial batches.** If a batch of 100 fails on item 73, you do not want to redo the first 72. Save successful batches as you go (the `flush(conn, pending)` shape above commits per batch). On rerun, the upsert handles re-encountering the same `chunk_id`s.
 
 A small concurrency note: most providers accept several in-flight requests at once. You can run multiple embedding batches concurrently with `asyncio.gather` and a `Semaphore`, which roughly halves the wall-clock time of a large ingest. Start sequential; add concurrency once the sequential version is correct.

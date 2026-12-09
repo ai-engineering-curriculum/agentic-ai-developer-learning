@@ -163,7 +163,7 @@ for q in QUERIES:
         print(f"    {s:.3f}  {d}")
 ```
 
-<!-- needs-research: confirm OpenAI's `dimensions` parameter is still available and that truncating `text-embedding-3-large` to 1536 does not implicitly re-normalize into `text-embedding-3-small`'s geometry; the chapter 2 claim is that even same-dim vectors from different models are not comparable, but the exact degree of degradation here is empirical. Students should report what they see. -->
+(OpenAI's `dimensions` parameter on `text-embedding-3-*` is documented in the [OpenAI embeddings guide](https://platform.openai.com/docs/guides/embeddings); truncating `text-embedding-3-large` to 1536 does *not* convert it into `text-embedding-3-small` — chapter 2's claim is that even same-dim vectors from different models are not comparable, and the degree of degradation here is empirical, so report what you see.)
 
 Re-run.
 

@@ -126,7 +126,7 @@ You already have the index. The only decisions here are *K* and *filters*.
 If recall is bad, two cheap things to try before changing the index:
 
 - **Query rewriting.** Use the model to expand a short question into a richer query (or several variants) before embedding. Embed each variant, retrieve, merge top-K. Costs one extra model call per request and recovers a lot of "user typed three words" cases.
-- **Hybrid search.** Run a keyword search (BM25, Postgres `tsvector`, SQLite FTS) in parallel with the vector search and merge results by score. Especially helpful when the corpus has exact-match anchors (product codes, error messages, function names) that semantic search dilutes. <!-- needs-research: confirm current reciprocal-rank-fusion is the standard merge; cite a primary source -->
+- **Hybrid search.** Run a keyword search (BM25, Postgres `tsvector`, SQLite FTS) in parallel with the vector search and merge results. Reciprocal Rank Fusion ([Cormack, Clarke & Büttcher, SIGIR 2009](https://dl.acm.org/doi/10.1145/1571941.1572114)) is the standard merge — it combines two ranked lists using only each item's rank, which means you do not have to calibrate BM25 scores against cosine similarities. Especially helpful when the corpus has exact-match anchors (product codes, error messages, function names) that semantic search dilutes.
 
 Hybrid search is conventionally what production systems graduate to once pure vector search is not enough. It is out of scope for this module's required content; the exercise stretch goals point at it.
 
@@ -158,7 +158,7 @@ Question: Can I return open headphones?
 
 Five design choices in that template:
 
-- **Context comes before the question.** Models perform better when the question is the most recent thing in the user turn. <!-- needs-research: cite Anthropic / OpenAI prompt-engineering guides recommending question-last for retrieval -->
+- **Context comes before the question.** Models perform better when the question is the most recent thing in the user turn — Anthropic's [long-context prompting guidance](https://www.anthropic.com/news/prompting-long-context) explicitly recommends putting long documents first and the question last.
 - **Chunks are clearly delimited.** A horizontal rule or XML tags (`<chunk id="…">…</chunk>`) work; the model needs to see where one chunk ends and another begins.
 - **Each chunk carries an id and a title.** The id lets the model cite. The title gives a human-readable handle. The score does not need to be in the prompt — it is not for the model.
 - **The "use only the context" instruction is explicit.** Without it the model will happily fill in from training data and you have lost the entire point of retrieval.

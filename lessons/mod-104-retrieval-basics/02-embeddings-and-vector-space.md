@@ -32,9 +32,9 @@ Two facts you should keep in mind:
 
 The market changes; the categories are stable. Three places you will get embeddings:
 
-- **OpenAI** — `text-embedding-3-small` (default cost-effective choice, 1536 dims) and `text-embedding-3-large` (higher quality, 3072 dims). Both accept a `dimensions` parameter to truncate the output vector down for storage savings; the trade-off is documented in the OpenAI guide. <!-- needs-research: confirm latest OpenAI embeddings model lineup at https://platform.openai.com/docs/guides/embeddings as model names and price tables change -->
-- **Voyage AI** — Anthropic's recommended embedding partner; `voyage-3`, `voyage-3-large`, and domain-tuned variants. Used when you build on Claude and want a vendor that publishes evaluation results aligned with retrieval use cases. <!-- needs-research: confirm current Voyage model names and Anthropic's "recommended embedding provider" guidance at https://docs.anthropic.com/en/docs/build-with-claude/embeddings -->
-- **Cohere** — `embed-english-v3.0`, `embed-multilingual-v3.0`, etc. Notable for first-class support for `input_type` ("search_document" vs "search_query") which slightly boosts retrieval quality when you label inputs correctly. <!-- needs-research: confirm at https://docs.cohere.com/docs/embeddings -->
+- **OpenAI** — `text-embedding-3-small` (default cost-effective choice, 1536 dims) and `text-embedding-3-large` (higher quality, 3072 dims). Both accept a `dimensions` parameter to truncate the output vector for storage savings (Matryoshka-style); see the [OpenAI embeddings guide](https://platform.openai.com/docs/guides/embeddings). Check the guide for the current lineup and prices — these change.
+- **Voyage AI** — Anthropic's [recommended embedding provider](https://docs.anthropic.com/en/docs/build-with-claude/embeddings); the current `voyage-3` family plus domain-tuned variants. Used when you build on Claude and want a vendor that publishes evaluation results aligned with retrieval use cases.
+- **Cohere** — `embed-english-v3.0`, `embed-multilingual-v3.0`, etc. Notable for first-class support for `input_type` ("search_document" vs "search_query") which boosts retrieval quality when you label inputs correctly ([Cohere embeddings docs](https://docs.cohere.com/docs/embeddings)).
 - **Open-source / local** — Sentence Transformers / BGE / E5 / nomic-embed-text run locally with no API call. Useful when data cannot leave your network or when cost dominates. Quality varies; check the MTEB leaderboard for current standings.
 
 For this module you can pick any of these. The exercises assume OpenAI by default because the API is the most uniform with what you already use, but the code shape is the same for all four.
@@ -53,7 +53,7 @@ When you pick a model, write down four numbers and keep them:
 Two vectors, one number that says how close they are. Three metrics show up in practice:
 
 - **Cosine similarity** — `cos(a, b) = a·b / (|a| |b|)`. Range `[-1, 1]`; higher is closer. Insensitive to vector magnitude; only the *direction* matters. This is the default for almost every embedding model in production.
-- **Dot product** — `a·b`. Higher is closer. Sensitive to magnitude. Equivalent to cosine *only when both vectors are unit-length (L2-normalized)*. Many providers (including OpenAI's `text-embedding-3-*`) return already-normalized vectors, which means dot product and cosine give identical rankings for free. <!-- needs-research: confirm OpenAI's current statement on default normalization at https://platform.openai.com/docs/guides/embeddings -->
+- **Dot product** — `a·b`. Higher is closer. Sensitive to magnitude. Equivalent to cosine *only when both vectors are unit-length (L2-normalized)*. OpenAI's `text-embedding-3-*` returns vectors L2-normalized to length 1 by default (including after truncation with the `dimensions` parameter), which means dot product and cosine give identical rankings for free — see the [OpenAI embeddings guide](https://platform.openai.com/docs/guides/embeddings).
 - **Euclidean distance (L2)** — `|a - b|`. Lower is closer. Equivalent ranking to cosine *for L2-normalized vectors* (the standard case). Some libraries default to L2; do not let that surprise you.
 
 In practice you almost always want cosine semantics. If your provider returns normalized vectors you can use dot product directly (faster, no division). If you are not sure, normalize explicitly with `numpy.linalg.norm` and store the unit vectors. The index code in chapter 3 will assume this.
@@ -82,7 +82,7 @@ query_vec = client.embeddings.create(model="text-embedding-3-small",
 score = np.dot(doc_vec, query_vec)  # high if the policy chunk is relevant
 ```
 
-Some providers (Cohere, Voyage) let you flag the call with an `input_type` of `"search_document"` or `"search_query"` and tune the embedding asymmetrically. It is a small but real win for retrieval. <!-- needs-research: confirm at Cohere and Voyage docs which exact param name and values are current --> If your provider supports it, use it; the only cost is remembering which side you are on.
+Some providers let you flag the call to tune the embedding asymmetrically: Cohere's `input_type` takes `"search_document"` / `"search_query"` ([docs](https://docs.cohere.com/docs/semantic-search-embed)), and Voyage's `input_type` takes `"document"` / `"query"` ([docs](https://docs.voyageai.com/docs/embeddings)). It is a small but real win for retrieval. If your provider supports it, use it; the only cost is remembering which side you are on.
 
 ## Batching, cost, and rate limits
 
