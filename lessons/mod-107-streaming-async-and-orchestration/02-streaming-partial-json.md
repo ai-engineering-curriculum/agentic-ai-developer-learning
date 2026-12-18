@@ -68,16 +68,15 @@ with client.messages.stream(
     messages=[{"role": "user", "content": "Report on today's ingest pipeline health."}],
 ) as stream:
     for event in stream:
-        # The SDK also exposes `stream.input_json_stream` for partial-JSON events;
-        # here we walk raw events to make the shape visible.
+        # The SDK also synthesises an `input_json` event (with `event.partial_json`
+        # and an accumulated `event.snapshot`) — here we walk raw events to make
+        # the shape visible. See the SDK's helpers.md for the event list.
         if event.type == "content_block_delta" and event.delta.type == "input_json_delta":
             print(event.delta.partial_json, end="", flush=True)
     final = stream.get_final_message()
     tool_use = next(b for b in final.content if b.type == "tool_use")
     print("\nFinal parsed:", tool_use.input)
 ```
-
-<!-- needs-research: confirm the exact SDK helper name Anthropic exposes for a partially-parsed input JSON stream (e.g. `stream.input_json_stream` vs `stream.current_input_json`) in the current Python SDK — check https://docs.anthropic.com/en/api/messages-streaming and the anthropic-sdk-python README. -->
 
 Two things this snippet gets right and one to note:
 
@@ -89,7 +88,7 @@ Reference: <https://docs.anthropic.com/en/docs/build-with-claude/tool-use/stream
 
 ### OpenAI — streamed Structured Outputs with `.stream()`
 
-The OpenAI Python SDK's `.beta.chat.completions.stream(...)` helper (used with `response_format={"type": "json_schema", ...}` or with `parse=`-based typed parsing) exposes typed events that fire when a *field* becomes complete, not when an arbitrary byte arrives.
+The OpenAI Python SDK's `.chat.completions.stream(...)` helper (used with `response_format={"type": "json_schema", ...}` or with a pydantic model as `response_format=` for typed parsing) exposes typed events that fire when a *field* becomes complete, not when an arbitrary byte arrives. (The helper used to live under `.beta.` and has since graduated; see <https://github.com/openai/openai-python/blob/main/helpers.md> for the current event list.)
 
 ```python
 from openai import OpenAI
@@ -103,7 +102,7 @@ class Report(BaseModel):
     summary: str
     risk_level: Literal["low", "med", "high"]
 
-with client.beta.chat.completions.stream(
+with client.chat.completions.stream(
     model="gpt-4.1",
     messages=[{"role": "user", "content": "Report on today's ingest pipeline health."}],
     response_format=Report,
@@ -116,8 +115,6 @@ with client.beta.chat.completions.stream(
             report: Report = event.parsed
             print("Final parsed:", report)
 ```
-
-<!-- needs-research: confirm the exact event types and helper name for streamed structured outputs in the current openai-python SDK (`.beta.chat.completions.stream` vs a stabilized `chat.completions.stream`, and the event names `content.delta` / `content.done`) as of 2026-08 — check https://github.com/openai/openai-python and https://platform.openai.com/docs/guides/structured-outputs. -->
 
 Two useful patterns on top of this helper:
 
@@ -161,7 +158,7 @@ Two rules that keep this parser safe:
 For most product code, reach for a maintained library instead of hand-rolling: `ijson` (pull-parser for streaming JSON) or one of the several partial-JSON parsers on PyPI. Only write the state machine yourself when you need to understand or debug what the library is doing.
 
 - `ijson` — event-driven / streaming JSON parser. <https://pypi.org/project/ijson/>
-- <!-- needs-research: cite one specific well-maintained partial-JSON parser on PyPI (e.g. `partial-json-parser`, `json-stream`) with its current homepage before merge. -->
+- `partial-json-parser` — purpose-built for mid-stream LLM output: auto-closes dangling strings, arrays, and objects so the buffer can be parsed before generation finishes. <https://github.com/promplate/partial-json-parser>
 
 ## Recognising legal-vs-illegal partial parses in practice
 

@@ -187,7 +187,7 @@ async def haiku(request: Request, topic: str):
     return StreamingResponse(event_source(), media_type="text/event-stream")
 ```
 
-<!-- needs-research: verify the exact name of the streaming context manager on the current anthropic-python async client (`anthropic.messages.stream` vs `anthropic.messages.create(stream=True)`) as of 2026-08 — check https://github.com/anthropics/anthropic-sdk-python. -->
+On the `AsyncAnthropic` client, `client.messages.stream(...)` returns a `MessageStreamManager` used as an `async with` context manager (as above); the lower-level `client.messages.create(..., stream=True)` returns an async iterable of events without accumulating a final message. See the SDK's helpers.md for the full event list.
 
 Three practical points:
 

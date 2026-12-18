@@ -172,7 +172,7 @@ Two rows. The streaming row should have a `TTFT ms` that is a small fraction of 
  streaming       310     5.19     437          89.4
 ```
 
-<!-- needs-research: the specific TTFT / TTC numbers above are illustrative. The expected *shape* — streaming TTFT a small fraction of TTC, streaming TTC comparable to blocking TTC — is the only claim the chapter makes. Report the numbers you actually observe, not these ones. -->
+*The specific TTFT/TTC numbers above are illustrative. The claim this lab makes is only about the **shape** — streaming TTFT a small fraction of TTC, streaming TTC comparable to blocking TTC. Report the numbers you actually observe, not these ones.*
 
 Four observations tied directly to chapter 5:
 

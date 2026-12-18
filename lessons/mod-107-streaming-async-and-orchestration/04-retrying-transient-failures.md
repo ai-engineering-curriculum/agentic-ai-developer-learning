@@ -149,9 +149,7 @@ Both the OpenAI and Anthropic Python SDKs perform some retries automatically. Tw
 - **The default retry counts are small.** Two retries on transient failures is a common default. Fine for most cases; too few for a long-running batch.
 - **The SDK's retry counts *toward* your budget.** If you also wrap the call in your own retry loop, one logical request becomes two-times-your-loop-count physical requests. Pick one layer to own retries and disable the other.
 
-If you keep the SDK's retries: `max_retries=` at client construction on both SDKs; check the current SDK reference for the exact parameter name and defaults.
-
-<!-- needs-research: confirm the exact `max_retries` parameter name and default on the current openai-python and anthropic-python clients as of 2026-08 — check the SDK READMEs at https://github.com/openai/openai-python and https://github.com/anthropics/anthropic-sdk-python. -->
+If you keep the SDK's retries: both `openai-python` and `anthropic-sdk-python` accept `max_retries=` at client construction, each defaulting to `2` (so 3 attempts total). Both READMEs also document a per-request override via `client.with_options(max_retries=...)`. See <https://github.com/openai/openai-python#retries> and <https://github.com/anthropics/anthropic-sdk-python#retries>.
 
 ## Circuit breakers — when to stop retrying entirely
 

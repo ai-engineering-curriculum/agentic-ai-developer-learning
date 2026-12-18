@@ -108,8 +108,6 @@ for chunk in stream:
         print(delta.content, end="", flush=True)
 ```
 
-<!-- needs-research: confirm the currently recommended default OpenAI streaming model and whether stream_options={"include_usage": True} is still the way to get final usage on Chat Completions as of 2026-08 — check https://platform.openai.com/docs/api-reference/chat/streaming. -->
-
 Notes:
 
 - `chunk.choices[0].delta.content` is a string containing the next batch of text, or `None` on chunks that carry no text (e.g. the first chunk carrying only role, or a chunk carrying `tool_calls`).
@@ -185,7 +183,7 @@ with httpx.stream(
     "https://api.anthropic.com/v1/messages",
     headers={
         "x-api-key": os.environ["ANTHROPIC_API_KEY"],
-        "anthropic-version": "2023-06-01",
+        "anthropic-version": "2026-10-21",
         "content-type": "application/json",
     },
     json={
@@ -214,7 +212,7 @@ with httpx.stream(
                     print(delta["text"], end="", flush=True)
 ```
 
-<!-- needs-research: confirm the current Anthropic API version header value ("anthropic-version") required for the Messages API as of 2026-08 — check https://docs.anthropic.com/en/api/versioning. -->
+The `anthropic-version` header is required on every Messages request; `2026-10-21` is the current version at the time of writing, and older values like `2023-06-01` remain accepted. Current list: <https://docs.anthropic.com/en/api/versioning>.
 
 This is exactly what the SDK's stream helper does under the hood, minus the SDK's typed content-block objects. Write it once as an exercise and you will forever stop being confused by "why does my stream sometimes freeze" — the answer is almost always "your reader is buffering on newline instead of on the blank-line terminator."
 

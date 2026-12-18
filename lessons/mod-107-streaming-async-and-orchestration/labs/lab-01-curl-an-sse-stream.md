@@ -31,7 +31,7 @@ Pin a dated model ID (`claude-sonnet-4-6` is fine; substitute whatever your acco
 ```bash
 curl -N -sS https://api.anthropic.com/v1/messages \
   -H "x-api-key: $ANTHROPIC_API_KEY" \
-  -H "anthropic-version: 2023-06-01" \
+  -H "anthropic-version: 2026-10-21" \
   -H "content-type: application/json" \
   -d '{
     "model": "claude-sonnet-4-6",
@@ -43,7 +43,7 @@ curl -N -sS https://api.anthropic.com/v1/messages \
   }'
 ```
 
-<!-- needs-research: confirm the current `anthropic-version` header value for the Messages API is still `2023-06-01` on 2026-11-11 — check https://docs.anthropic.com/en/api/versioning. -->
+The `anthropic-version` header is required on every Messages request; `2026-10-21` is the current value at the time of writing (older values like `2023-06-01` are still accepted). Current list: <https://docs.anthropic.com/en/api/versioning>.
 
 ### Expected output (shape)
 
@@ -92,7 +92,7 @@ Re-run the same request and `tee` the output to a file so you can re-read the SS
 ```bash
 curl -N -sS https://api.anthropic.com/v1/messages \
   -H "x-api-key: $ANTHROPIC_API_KEY" \
-  -H "anthropic-version: 2023-06-01" \
+  -H "anthropic-version: 2026-10-21" \
   -H "content-type: application/json" \
   -d '{
     "model": "claude-sonnet-4-6",
@@ -136,7 +136,7 @@ Run the same curl **without** `-N`, and pipe through `cat` (which in many shells
 ```bash
 curl -sS https://api.anthropic.com/v1/messages \
   -H "x-api-key: $ANTHROPIC_API_KEY" \
-  -H "anthropic-version: 2023-06-01" \
+  -H "anthropic-version: 2026-10-21" \
   -H "content-type: application/json" \
   -d '{
     "model": "claude-sonnet-4-6",
@@ -186,7 +186,7 @@ You have now watched the wire format at the lowest level the module ever cares a
 
 ## Stretch
 
-- **Same request against OpenAI.** Repeat Step 1 against `https://api.openai.com/v1/chat/completions` with `"stream": true`. The response is a different SSE flavour: no `event:` names, just `data:` lines containing JSON chunks, and a terminal `data: [DONE]` sentinel. Confirm chapter 1's note that `[DONE]` is OpenAI-specific and not part of the SSE standard — if you `json.loads` it, you crash. <!-- needs-research: confirm `data: [DONE]` is still the Chat Completions streaming terminator on 2026-11-11; check https://platform.openai.com/docs/api-reference/chat/streaming. -->
+- **Same request against OpenAI.** Repeat Step 1 against `https://api.openai.com/v1/chat/completions` with `"stream": true`. The response is a different SSE flavour: no `event:` names, just `data:` lines containing JSON chunks, and a terminal `data: [DONE]` sentinel. Confirm chapter 1's note that `[DONE]` is OpenAI-specific and not part of the SSE standard — if you `json.loads` it, you crash. (The Chat Completions `stream_options` reference explicitly describes the usage chunk as being streamed "before the `data: [DONE]` message," confirming `[DONE]` remains the terminator.)
 - **Record and replay.** Use the saved `stream.sse` from Step 2 as a fixture: write a two-line Python snippet that reads it and prints only the `text_delta` text. You now have a zero-cost replay of a real streaming response for use in later exercises (exercise 02's `--fake-stream` adversarial tests build on exactly this idea).
 - **Kill mid-stream.** Start the Step 1 curl and press Ctrl-C after two or three `content_block_delta` frames. Confirm the model side closes cleanly (no hanging socket, no leaked tokens). Chapter 3 wires the server-side equivalent (`request.is_disconnected()`) that makes this cancellation automatic in a real deployment.
 - **Watch the ping.** Send a long-generating prompt (`max_tokens=4096`, "List 200 reasons…") so the response takes more than ~15 seconds. Look for `: ping` or `event: ping` frames in `stream.sse`. These are the keep-alives chapter 1 warns you must ignore.
