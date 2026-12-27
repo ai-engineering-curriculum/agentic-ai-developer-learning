@@ -2,7 +2,7 @@
 
 AI Engineering Curriculum · Level 20 · [learning](https://github.com/ai-engineering-curriculum/agentic-ai-developer-learning) · [solutions](https://github.com/ai-engineering-curriculum/agentic-ai-developer-solutions)
 
-_Generated 2026-12-20 by `aicg org completeness`._
+_Generated 2026-12-27 by `aicg org completeness`._
 
 **Overall: 92%**
 
@@ -22,7 +22,7 @@ _Generated 2026-12-20 by `aicg org completeness`._
 | `mod-105-first-agent` | ✅ Complete | 28,912 | 6 | 3 | — | 3/3 |
 | `mod-106-llm-app-deployment` | ✅ Complete | 32,001 | 7 | 3 | — | 3/3 |
 | `mod-107-streaming-async-and-orchestration` | ✅ Complete | 25,562 | 5 | 5 | — | 5/5 |
-| `mod-108-model-selection-cost-and-prompt-caching` | ✅ Complete | 27,790 | 5 | 5 | — | 0/5 |
+| `mod-108-model-selection-cost-and-prompt-caching` | ✅ Complete | 28,118 | 5 | 5 | — | 0/5 |
 | `mod-109-minimal-eval-and-regression-checks` | ✅ Complete | 33,962 | 5 | 4 | — | 4/4 |
 
 ## How this is calculated
