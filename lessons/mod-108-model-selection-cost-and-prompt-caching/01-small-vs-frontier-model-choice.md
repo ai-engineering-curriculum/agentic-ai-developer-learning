@@ -33,7 +33,7 @@ Every provider publishes per-million-input-token and per-million-output-token pr
 - Anthropic: <https://www.anthropic.com/pricing>
 - OpenAI: <https://openai.com/api/pricing/>
 
-<!-- needs-research: exact per-token prices for claude-opus-4-7 vs claude-haiku-4-5-20251001 and for the current frontier vs mini OpenAI tier as of 2026-08 — cite from the provider pricing pages. -->
+For orientation (snapshot from provider pricing pages, checked 2026-12-27): Anthropic lists `claude-opus-4-7` at $5 / $25 per MTok (input / output) and `claude-haiku-4-5` at $1 / $5 per MTok — a 5× within-generation gap; OpenAI lists `gpt-4.1` at $2 / $8 per MTok and `gpt-4.1-mini` at $0.40 / $1.60 per MTok, with the gap widening on newer frontier models. Always re-check the live pages — these prices move.
 
 Cost per call is not the sticker price of a token; it is `input_price * input_tokens + output_price * output_tokens` for a real, representative input. Chapter 2 does the arithmetic in full; for the comparison here, run your fixed test set through both models and read the `usage` block on every response — that is the ground-truth token count and therefore the ground-truth cost.
 

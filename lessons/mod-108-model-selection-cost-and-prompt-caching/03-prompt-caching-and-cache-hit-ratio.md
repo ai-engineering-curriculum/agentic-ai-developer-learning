@@ -71,7 +71,7 @@ print(response.usage)
 #   output_tokens                — reply tokens
 ```
 
-<!-- needs-research: confirm the exact Anthropic usage field names (`cache_creation_input_tokens`, `cache_read_input_tokens`) and default cache TTL as of 2026-08 — cite from the docs page above. -->
+Confirmed against the Anthropic prompt caching docs (checked 2026-12-27): the response `usage` block exposes `cache_creation_input_tokens` and `cache_read_input_tokens`, and the default TTL on `"type": "ephemeral"` is 5 minutes. A 1-hour tier is available at a higher write price by setting `"cache_control": {"type": "ephemeral", "ttl": "1h"}`.
 
 Notes:
 
@@ -107,7 +107,7 @@ print(response.usage)
 # usage.completion_tokens                   — reply tokens
 ```
 
-<!-- needs-research: confirm OpenAI `prompt_tokens_details.cached_tokens` field name and the current minimum-prompt-size threshold for caching to be considered as of 2026-08. -->
+Confirmed against the OpenAI prompt caching guide (checked 2026-12-27): hits are reported on `usage.prompt_tokens_details.cached_tokens`, and caching is only considered for prompts of at least 1,024 tokens. Above that threshold, matches extend in 128-token increments, so `cached_tokens` can land slightly below the full stable prefix.
 
 Notes:
 
@@ -195,7 +195,7 @@ The pricing pages spell this out per model — the same page you used in chapter
 - **Anthropic**: cached input tokens are typically ~10% of the fresh input price (i.e. ~90% cheaper). Cache *writes* are typically ~125% of the fresh input price (i.e. ~25% more expensive) because the provider is doing extra work to store the state. Net effect: caching is a win the moment you have more than a small handful of reads per write.
 - **OpenAI**: cached input tokens are typically ~50% of the fresh input price. There is no separate write charge on OpenAI — the discount applies whenever the cache hits.
 
-<!-- needs-research: confirm the exact input / cache-read / cache-write pricing ratios for both providers as of 2026-08. -->
+Ratios confirmed against the current provider pricing pages (checked 2026-12-27). On Anthropic, the standard multipliers are: 5-minute cache write at 1.25× the base input price, 1-hour cache write at 2× the base input price, cache read at 0.1× the base input price for Opus 4.7, Haiku 4.5, and other 4.x/Sonnet 4.6 models (newer 5.x models apply a smaller 0.025×–0.05× read multiplier). On OpenAI, cache reads are discounted against base input per model — roughly 0.25× on `gpt-4.1` ($0.50 vs $2.00) and as low as 0.10× on newer `gpt-5.x` models — with no separate cache-write line item on current models.
 
 Two implications:
 

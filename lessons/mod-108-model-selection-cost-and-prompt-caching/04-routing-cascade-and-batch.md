@@ -93,7 +93,7 @@ async def answer_fast_first(user_input):
 - OpenAI Batch API: <https://platform.openai.com/docs/guides/batch>
 - Anthropic Message Batches: <https://docs.anthropic.com/en/docs/build-with-claude/batch-processing>
 
-<!-- needs-research: confirm current batch-API discount percentages and turnaround SLAs for both providers as of 2026-08. -->
+Confirmed against both providers' batch docs and pricing pages (checked 2026-12-27): Anthropic Message Batches and OpenAI's Batch API both apply a 50% discount on input and output tokens with a 24-hour completion window (results typically arrive sooner — often within an hour on Anthropic). Batches that do not complete within 24 hours expire.
 
 **Skeleton (Anthropic Message Batches).**
 

@@ -30,7 +30,7 @@ Output tokens are typically **3–5× more expensive than input tokens** on the 
 - Anthropic pricing: <https://www.anthropic.com/pricing>
 - OpenAI pricing: <https://openai.com/api/pricing/>
 
-<!-- needs-research: exact per-million input and output token prices for the current default Claude and OpenAI models as of 2026-08 — cite from provider pricing pages once confirmed. -->
+For a concrete anchor (snapshot from provider pricing pages, checked 2026-12-27): on Anthropic, `claude-haiku-4-5` is $1 / $5 per MTok (input / output) and `claude-opus-4-7` is $5 / $25 per MTok — a 5× output-over-input ratio on both tiers. On OpenAI, `gpt-4.1-mini` is $0.40 / $1.60 per MTok and `gpt-4.1` is $2 / $8 per MTok — a 4× output-over-input ratio. Numbers move; re-fetch before you bake them into a cost model.
 
 This matters for prompt design. A prompt that adds 500 input tokens to trim 100 output tokens is often a good trade; the reverse (500 more output tokens to save 100 input tokens) usually is not.
 
@@ -52,7 +52,7 @@ Some Claude and OpenAI models can produce "reasoning" or "thinking" tokens — i
 
 - Anthropic extended thinking: <https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking>
 
-<!-- needs-research: confirm the exact response field for output/reasoning tokens on the current Anthropic and OpenAI SDKs as of 2026-08. -->
+Field names (checked 2026-12-27 against the current SDKs): Anthropic rolls thinking tokens into `usage.output_tokens` — they are billed at the output rate and included in that single count. OpenAI reasoning models expose the breakdown on `usage.completion_tokens_details.reasoning_tokens` while still summing them into `usage.completion_tokens` for billing.
 
 ## Pre-flight estimation vs. post-hoc measurement
 

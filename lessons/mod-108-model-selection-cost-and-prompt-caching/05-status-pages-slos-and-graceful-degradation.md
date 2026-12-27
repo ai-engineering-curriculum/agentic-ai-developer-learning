@@ -33,7 +33,7 @@ A **SLA** (Service Level Agreement) is what the provider commits to and what the
 - OpenAI SLAs are documented in the enterprise agreements; individual and startup tiers have limited or no SLA.
 - Anthropic publishes SLA terms for eligible plans.
 
-<!-- needs-research: cite the current SLA percentages and eligible tiers for both providers as of 2026-08 — link to the official documents. -->
+Confirmed against both providers' enterprise terms (checked 2026-12-27): both OpenAI and Anthropic currently publish a 99.9% monthly-uptime SLA, and both scope it to Enterprise contracts — OpenAI from its enterprise agreement, Anthropic from the Enterprise Agreement terms introduced for contracts signed on or after 2026-01-24 (covering the Messages, Batch Messages, and Files APIs; beta features are excluded). Standard self-serve API tiers on both providers remain best-effort with no contractual uptime commitment.
 
 A **SLO** (Service Level Objective) is what *your* feature commits to *your* users. Yours is typically stricter than the provider's — and if your provider is 99.5%, your feature cannot be more than 99.5% *from that single provider alone*. That is the arithmetic that motivates the fallback provider from chapter 1.
 

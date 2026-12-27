@@ -33,7 +33,7 @@ Open the pricing page for your chosen provider and find the row for a current sm
 - Anthropic: <https://www.anthropic.com/pricing>
 - OpenAI: <https://openai.com/api/pricing/>
 
-<!-- needs-research: the exact per-million-token input and output prices for the current Anthropic Haiku and OpenAI mini tiers as of 2026-11-12 — paste the numbers from the live pricing page, do not guess. -->
+Reference values (snapshot from provider pricing pages, checked 2026-12-27): `claude-haiku-4-5` is $1 / $5 per MTok (input / output), and `gpt-4.1-mini` is $0.40 / $1.60 per MTok. Use these only as a sanity check — fetch the live numbers yourself and record the URL and date at the top of your script.
 
 ### Checkpoint
 
